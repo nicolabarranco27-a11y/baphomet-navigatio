@@ -159,6 +159,8 @@ La barra inferior **desapareció**: los cuatro iconos se pintaban en negro sobre
   - APK `97D21A4494DF87B7C934D99A5FDF9AB344486E58B2D6C0F8434B46C08DB90700`
   - ZIP `D8D6FD0D24D8C2492CE04EBD672A382EFE5BBFF1A907699829682C764B85CEB9`
 - **Sigue pendiente:** la prueba de reproducción con la pantalla apagada en el dispositivo real (el teléfono se desconectó durante la tanda; ADB no detecta equipos). Queda documentada como caso crítico V1 en `docs/QA_Y_PRUEBAS.md`.
+- **Corrección del test instrumentado:** `ExampleInstrumentedTest` estaba en la ruta `com/example/myapplication/` y afirmaba un `packageName` fijo (`com.estalingradocorp.baphomet`), que **fallaría en builds debug** por el sufijo `.v2`. Se movió al paquete real y ahora compara contra `BuildConfig.APPLICATION_ID`. Se le agregó un segundo test de resolución de recursos. `assembleDebugAndroidTest` → BUILD SUCCESSFUL (siguen sin ejecutarse por falta de dispositivo).
+- **Cifras corregidas en la documentación:** el lint reporta 59 issues = **58 warnings + 1 informativo** (0 errores), no 59 warnings. Las clases de test reales son `AdBlockEngineTest` (5), `NormalizeUrlTest` (5), `BrowserStateTest` (4) y `MobileUserAgentTest` (5): 19 en total, con tres de ellas alojadas en el archivo `BrowserLogicTest.kt`.
 
 ---
 

@@ -240,9 +240,9 @@ Baphomet Navigatio/
 | Área | Estado |
 |---|---|
 | Build | Compila (BUILD SUCCESSFUL) |
-| Lint | 0 errores (59 warnings) |
+| Lint | 0 errores (58 warnings + 1 informativo) |
 | Tests unitarios | 19/19 |
-| Tests instrumentados | Existen, pero no hay dispositivo conectado para ejecutarlos |
+| Tests instrumentados | Existen (2 tests en `ExampleInstrumentedTest`), compilan, pero no hay dispositivo conectado para ejecutarlos |
 | Cobertura de tests | Baja, limitada a lógica pura + User-Agent |
 | QA en dispositivo real | Hecho en Moto G72 (Android 13) vía ADB + DevTools remoto del WebView |
 | Instalación | **Resuelta por ADB** (`Success`); el fallo anterior era del gestor de archivos / estado previo del paquete |

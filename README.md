@@ -110,7 +110,7 @@ Para copiarlo a la raíz del proyecto y regenerar el ZIP: ver [`docs/ENTREGABLES
 | Área | Estado | Notas |
 |---|---|---|
 | Build | ✅ | `BUILD SUCCESSFUL` |
-| Lint | ✅ | 0 errores / 59 warnings |
+| Lint | ✅ | 0 errores / 58 warnings |
 | Tests unitarios | ✅ | 19/19 |
 | Tests instrumentados | ⚠️ | existen pero sin ejecución automatizada en CI |
 | Render de páginas | ✅ | medido en dispositivo real (960/960 px, sin overflow) |

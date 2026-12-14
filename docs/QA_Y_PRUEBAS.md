@@ -9,8 +9,8 @@ Plan de calidad, resultados obtenidos y casos pendientes.
 | Nivel | Herramienta | Cobertura actual |
 |---|---|---|
 | Unitario | JUnit 4 (JVM) | 19 tests: lógica del navegador, motor de bloqueo, User-Agent |
-| Lint | Android Lint | 0 errores / 59 warnings |
-| Instrumentado | AndroidX Test + Compose UI Test | Existe un test base, **sin ejecución en CI** |
+| Lint | Android Lint | 0 errores / 58 warnings + 1 informativo |
+| Instrumentado | AndroidX Test + Compose UI Test | 2 tests en `ExampleInstrumentedTest` (compilan, **sin ejecución en CI**) |
 | Manual en dispositivo | ADB + DevTools remoto del WebView | Flujos críticos verificados en Moto G72 |
 | Automatizado en CI | — | **No existe** (propuesta pendiente) |
 
@@ -20,14 +20,19 @@ Plan de calidad, resultados obtenidos y casos pendientes.
 
 ```text
 > Task :app:assembleDebug          BUILD SUCCESSFUL
-> Task :app:lintDebug              0 errores (59 warnings)
+> Task :app:lintDebug              0 errores (58 warnings + 1 informativo)
 > Task :app:testDebugUnitTest      19/19 tests, 0 failures, 0 errors
 ```
 
-| Suite | Tests | Fallos | Errores |
-|---|---|---|---|
-| `BrowserLogicTest` | 14 | 0 | 0 |
-| `MobileUserAgentTest` | 5 | 0 | 0 |
+| Suite | Archivo | Tests | Fallos | Errores |
+|---|---|---|---|---|
+| `AdBlockEngineTest` | `BrowserLogicTest.kt` | 5 | 0 | 0 |
+| `NormalizeUrlTest` | `BrowserLogicTest.kt` | 5 | 0 | 0 |
+| `BrowserStateTest` | `BrowserLogicTest.kt` | 4 | 0 | 0 |
+| `MobileUserAgentTest` | `MobileUserAgentTest.kt` | 5 | 0 | 0 |
+| **Total** | | **19** | **0** | **0** |
+
+> Nota: `BrowserLogicTest.kt` es el archivo que hospeda tres clases de test (`AdBlockEngineTest`, `NormalizeUrlTest`, `BrowserStateTest`); los reportes XML de Gradle se generan por clase, no por archivo.
 
 ---
 
@@ -136,7 +141,20 @@ adb shell input keyevent 26
 
 ---
 
-## 7. Checklist de release
+## 7. Tests instrumentados
+
+`app/src/androidTest/java/com/estalingradocorp/baphomet/ExampleInstrumentedTest.kt` contiene 2 tests:
+
+| Test | Qué verifica |
+|---|---|
+| `useAppContext` | El `packageName` del contexto coincide con `BuildConfig.APPLICATION_ID` (robusto ante el `applicationIdSuffix` provisional `.v2`) |
+| `appContextIsUsable` | El recurso `app_name` existe y se puede resolver |
+
+Estado: **compilan** (`assembleDebugAndroidTest` → BUILD SUCCESSFUL) pero **no se ejecutaron** porque no hay dispositivo ni emulador disponible en el entorno. Queda como paso de QA manual en un equipo real.
+
+---
+
+## 8. Checklist de release
 
 - [ ] `assembleRelease` firmado con keystore de producción
 - [ ] `versionCode` incremental y `versionName` con esquema definido
