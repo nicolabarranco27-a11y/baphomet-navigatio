@@ -10,9 +10,20 @@ Cómo generar el APK, el ZIP, los checksums y la release de GitHub.
 |---|---|---|
 | `BaphometNavigatio-debug.apk` | APK instalable (build debug) | Raíz del proyecto |
 | `BaphometNavigatio-debug.zip` | APK + `LEEME.txt` con instrucciones de instalación | Raíz del proyecto |
-| Release de GitHub | Mismos archivos adjuntos, con checksums en la descripción | `Releases` del repositorio |
+| `LEEME.txt` | Instrucciones de instalación que se empaquetan en el ZIP | Raíz del proyecto (versionado) |
+| Release de GitHub | Mismos archivos adjuntos, con checksums en la descripción | [`Releases`](../../releases) |
 
 Los binarios **no** se versionan en git (ver `.gitignore`): se publican como assets de release para no inflar el historial.
+
+### Release publicada
+
+| Campo | Valor |
+|---|---|
+| Repositorio | [`nicolabarranco27-a11y/baphomet-navigatio`](https://github.com/nicolabarranco27-a11y/baphomet-navigatio) (público) |
+| Tag | `v0.1.0-debug` |
+| URL | https://github.com/nicolabarranco27-a11y/baphomet-navigatio/releases/tag/v0.1.0-debug |
+| Assets | `BaphometNavigatio-debug.apk`, `BaphometNavigatio-debug.zip` |
+| Verificación | El `digest` que reporta GitHub coincide con el SHA-256 calculado localmente |
 
 ---
 

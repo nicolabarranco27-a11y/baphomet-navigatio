@@ -5,6 +5,9 @@ Kotlin + Jetpack Compose sobre el WebView nativo del sistema.
 
 > **Estado:** prototipo funcional **verificado en dispositivo real** (Moto G72 · Android 13 · 1080×2400).
 > No es una versión de producción todavía. Ver [Estado actual](#estado-actual) y [Pendientes](#pendientes).
+>
+> **Última build:** [`v0.1.0-debug`](https://github.com/nicolabarranco27-a11y/baphomet-navigatio/releases/tag/v0.1.0-debug) ·
+> **Repositorio:** [`nicolabarranco27-a11y/baphomet-navigatio`](https://github.com/nicolabarranco27-a11y/baphomet-navigatio)
 
 ---
 
@@ -68,7 +71,7 @@ El gate biométrico es **fail-closed**: si el equipo no tiene biometría ni PIN 
 
 ## Instalación
 
-1. Descargá el APK de la sección [Releases](../../releases) o del archivo `BaphometNavigatio-debug.zip` de la raíz.
+1. Descargá el APK de la release [`v0.1.0-debug`](https://github.com/nicolabarranco27-a11y/baphomet-navigatio/releases/tag/v0.1.0-debug) o del archivo `BaphometNavigatio-debug.zip` de la raíz.
 2. Pasalo al teléfono (USB, Drive, Bluetooth).
 3. Abrilo desde Archivos/Google Files y confirmá **Instalar**.
    - Si Android avisa que es de "origen desconocido": *Ajustes → Apps → Acceso especial → Instalar apps desconocidas*.

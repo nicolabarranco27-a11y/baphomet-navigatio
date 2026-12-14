@@ -149,9 +149,16 @@ La barra inferior **desapareció**: los cuatro iconos se pintaban en negro sobre
 ## 2026-12-14 · Documentación completa y publicación del repositorio
 
 - Se reorganizó la documentación: `README.md` (portada pública), `INFORME_TECNICO.md` (estado técnico), `docs/ARQUITECTURA.md`, `docs/QA_Y_PRUEBAS.md`, `docs/PROBLEMAS_Y_PROPUESTAS.md`, `docs/BITACORA.md` (este documento) y `docs/ENTREGABLES.md`.
-- Se corrigió el `.gitignore`: el patrón `/build` solo cubría la raíz, por lo que `app/build/` (cientos de MB de artefactos) iba a quedar versionado.
+- Se amplió `INFORME_TECNICO.md` con: inventario completo de funcionalidades (§2.bis), sección **7.2.bis** sobre el reproductor de YouTube a 147 px (con las medidas reales, las hipótesis y el plan de trabajo) y prioridades actualizadas.
+- Se extrajo `LEEME.txt` a la raíz del proyecto para que el empaquetado sea reproducible desde el repo.
+- Se corrigió el `.gitignore`: el patrón `/build` solo cubría la raíz, por lo que `app/build/` (cientos de MB de artefactos) iba a quedar versionado. Se agregaron `/app/build/`, `.kotlin/`, `*.zip`, `*.jks`, `*.idsig` y carpetas de capturas.
 - Se auditó el proyecto antes de hacerlo público: **sin claves, tokens ni secretos** en el código; `local.properties` y los keystore están excluidos.
-- Se creó el repositorio público `nicolabarranco27-a11y/baphomet-navigatio` con el historial de commits.
+- Se inicializó git (`main`) con un commit inicial descriptivo (77 archivos de código y documentación, ~416 KB).
+- Se creó el repositorio **público** [`nicolabarranco27-a11y/baphomet-navigatio`](https://github.com/nicolabarranco27-a11y/baphomet-navigatio) y se subió el código.
+- Se publicó la release `v0.1.0-debug` con el APK y el ZIP adjuntos. El `digest` que reporta GitHub coincide con el SHA-256 calculado localmente:
+  - APK `97D21A4494DF87B7C934D99A5FDF9AB344486E58B2D6C0F8434B46C08DB90700`
+  - ZIP `D8D6FD0D24D8C2492CE04EBD672A382EFE5BBFF1A907699829682C764B85CEB9`
+- **Sigue pendiente:** la prueba de reproducción con la pantalla apagada en el dispositivo real (el teléfono se desconectó durante la tanda; ADB no detecta equipos). Queda documentada como caso crítico V1 en `docs/QA_Y_PRUEBAS.md`.
 
 ---
 
