@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Permite HTTP (cleartext) porque el navegador ofrece un toggle "Solo HTTPS".
+  Si httpsOnly está activo, la app reescribe las URLs antes de cargarlas.
+  Sin este archivo, targetSdk 36 bloquearía cualquier sitio http:// directamente.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,40 @@
+﻿BAPHOMET NAVIGATIO - Paquete de instalacion
+=========================================
+
+Archivo: BaphometNavigatio-debug.apk
+Paquete: com.estalingradocorp.baphomet.v2
+Version: 0.1.0-v2 (compilacion debug, firma de desarrollo)
+
+Como instalar
+-------------
+1. Copia BaphometNavigatio-debug.apk al telefono (USB, Bluetooth o Drive).
+2. Abre el archivo desde Archivos/Google Files y confirma "Instalar".
+   - Si Android avisa que la app es de "origen desconocido", activa
+     Ajustes > Apps > Acceso especial > Instalar apps desconocidas
+     para la app de Archivos que estas usando.
+3. Si tenes una version anterior instalada, desinstalala antes: la app usa
+   un ID de paquete propio (.v2) para evitar conflictos de instalacion.
+
+Requisitos
+----------
+- Android 8.0 (API 26) o superior.
+- Permiso de notificaciones (Android 13+) para ver el aviso de reproduccion
+  en segundo plano. Sin ese permiso la app sigue funcionando.
+
+Que incluye esta version
+------------------------
+- Pagina a pantalla completa: la web usa todo el display y el chrome del
+  navegador es una barra flotante compacta que se oculta al hacer scroll.
+- User-Agent de Chrome movil real: YouTube y otros sitios muestran su
+  version movil completa (reproductor 16:9) en lugar de una version
+  recortada.
+- Reproduccion multimedia en segundo plano y con la pantalla apagada.
+- Escudo Baphomet (bloqueo de anuncios y rastreadores).
+- Accesos directos editables: mantene presionada una bolita del Inicio para
+  editarla o eliminarla.
+- Historial, favoritos, descargas, ajustes y pestaÃ±as persistentes.
+
+Soporte
+-------
+Proyecto Baphomet Navigatio - Estalingrado Corp
+

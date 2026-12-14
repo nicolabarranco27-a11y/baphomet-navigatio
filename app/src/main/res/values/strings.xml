@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Baphomet Navigatio</string>
+
+    <!-- Barra de dirección -->
+    <string name="address_bar_hint">Buscar o ingresar URL</string>
+    <string name="address_bar_private_hint">Búsqueda privada</string>
+
+    <!-- Controles -->
+    <string name="action_back">Atrás</string>
+    <string name="action_home">Inicio</string>
+    <string name="action_forward">Adelante</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_menu">Menú</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_retry">Reintentar</string>
+
+    <!-- Menú -->
+    <string name="menu_new_tab">Nueva pestaña</string>
+    <string name="menu_new_private_tab">Nueva pestaña privada</string>
+    <string name="menu_history">Historial</string>
+    <string name="menu_favorites">Favoritos</string>
+    <string name="menu_downloads">Descargas</string>
+    <string name="menu_share">Compartir</string>
+    <string name="menu_find_in_page">Buscar en la página</string>
+    <string name="menu_add_favorite">Añadir a favoritos</string>
+    <string name="menu_remove_favorite">Quitar de favoritos</string>
+    <string name="menu_settings">Configuración</string>
+
+    <!-- Pestañas -->
+    <string name="tabs_open">Pestañas abiertas</string>
+    <string name="tabs_private">Privada</string>
+    <string name="tabs_new_tab">Nueva pestaña</string>
+    <string name="tabs_close_all">Cerrar todas</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Navegación Privada &amp; Silenciosa</string>
+    <string name="home_ads_blocked">Anuncios Bloqueados</string>
+    <string name="home_quick_add">Añadir</string>
+    <string name="home_trackers_blocked">Rastreadores</string>
+    <string name="home_purge">Purgar sesión</string>
+    <string name="home_purged">Sesión purgada</string>
+    <string name="quicklink_name">Nombre</string>
+    <string name="quicklink_url">URL</string>
+
+    <!-- Errores -->
+    <string name="error_title">No se pudo cargar la página</string>
+    <string name="error_message">Verificá tu conexión o la dirección e intentá nuevamente.</string>
+    <string name="error_go_history">Ver historial</string>
+
+    <!-- Historial -->
+    <string name="history_title">Historial</string>
+    <string name="history_search_hint">Buscar en el historial</string>
+    <string name="history_clear">Limpiar historial</string>
+    <string name="history_today">Hoy</string>
+    <string name="history_yesterday">Ayer</string>
+    <string name="history_empty">El historial está vacío</string>
+    <string name="history_empty_hint">Las páginas visitadas aparecerán aquí.</string>
+
+    <!-- Favoritos -->
+    <string name="favorites_title">Favoritos</string>
+    <string name="favorites_empty">Sin favoritos todavía</string>
+    <string name="favorites_empty_hint">Abrí una página y usá “Añadir a favoritos” desde el menú.</string>
+
+    <!-- Descargas -->
+    <string name="downloads_title">Descargas</string>
+    <string name="downloads_empty">No hay descargas</string>
+    <string name="download_failed">No se pudo iniciar la descarga</string>
+    <string name="external_app_unavailable">No hay una aplicación disponible para abrir este enlace</string>
+
+    <!-- Biometría -->
+    <string name="biometric_private_title">Modo privado</string>
+    <string name="biometric_private_subtitle">Autenticá para abrir la sesión privada</string>
+    <string name="biometric_cancel">Cancelar</string>
+    <string name="biometric_unavailable">Configurá una huella, rostro o bloqueo de pantalla para usar el modo privado</string>
+
+    <!-- Escudo Baphomet -->
+    <string name="shield_on">Escudo Baphomet activado</string>
+    <string name="shield_off">Escudo Baphomet desactivado</string>
+
+    <!-- Configuración -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_search">Búsqueda</string>
+    <string name="settings_search_engine">Motor de búsqueda predeterminado</string>
+    <string name="settings_adblock">Bloquear anuncios y rastreadores</string>
+    <string name="settings_adblock_hint">Previene la carga de publicidad y scripts de seguimiento</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_privacy">Privacidad y seguridad</string>
+    <string name="settings_https_only">Solo HTTPS</string>
+    <string name="settings_https_only_hint">Redirigir automáticamente las conexiones a HTTPS.</string>
+    <string name="settings_clear_on_exit">Borrar historial al salir</string>
+    <string name="settings_clear_history_now">Limpiar historial ahora</string>
+    <string name="settings_clear_history_confirm">¿Seguro que querés borrar todo el historial? Esta acción no se puede deshacer.</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_about_tagline">Privado. Sin rastreo. Sin analíticas.</string>
+    <string name="settings_version">Versión</string>
+
+    <!-- Buscar en página -->
+    <string name="find_in_page_hint">Texto a buscar</string>
+
+    <string name="action_clear">Limpiar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_save">Guardar</string>
+    <string name="quicklink_edit">Editar acceso directo</string>
+    <string name="media_channel_name">Reproducción multimedia</string>
+    <string name="media_notification_title">Baphomet Navigatio</string>
+    <string name="media_notification_text">Reproduciendo en segundo plano</string>
+    <string name="media_notification_stop">Detener</string>
+</resources>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Baphomet Navigatio</string>
+
+    <!-- Address bar -->
+    <string name="address_bar_hint">Search or enter URL</string>
+    <string name="address_bar_private_hint">Private search</string>
+
+    <!-- Controls -->
+    <string name="action_back">Back</string>
+    <string name="action_home">Home</string>
+    <string name="action_forward">Forward</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_menu">Menu</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Menu -->
+    <string name="menu_new_tab">New tab</string>
+    <string name="menu_new_private_tab">New private tab</string>
+    <string name="menu_history">History</string>
+    <string name="menu_favorites">Favorites</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="menu_share">Share</string>
+    <string name="menu_find_in_page">Find in page</string>
+    <string name="menu_add_favorite">Add to favorites</string>
+    <string name="menu_remove_favorite">Remove from favorites</string>
+    <string name="menu_settings">Settings</string>
+
+    <!-- Tabs -->
+    <string name="tabs_open">Open tabs</string>
+    <string name="tabs_private">Private</string>
+    <string name="tabs_new_tab">New tab</string>
+    <string name="tabs_close_all">Close all</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Private &amp; Silent Navigation</string>
+    <string name="home_ads_blocked">Ads Blocked</string>
+    <string name="home_quick_add">Add</string>
+    <string name="home_trackers_blocked">Trackers</string>
+    <string name="home_purge">Purge session</string>
+    <string name="home_purged">Session purged</string>
+    <string name="quicklink_name">Name</string>
+    <string name="quicklink_url">URL</string>
+
+    <!-- Errors -->
+    <string name="error_title">Page could not be loaded</string>
+    <string name="error_message">Check your connection or address and try again.</string>
+    <string name="error_go_history">View history</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_search_hint">Search history</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_empty">History is empty</string>
+    <string name="history_empty_hint">Visited pages will appear here.</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_empty">No favorites yet</string>
+    <string name="favorites_empty_hint">Open a page and use “Add to favorites” from the menu.</string>
+
+    <!-- Downloads -->
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_empty">No downloads</string>
+    <string name="download_failed">The download could not be started</string>
+    <string name="external_app_unavailable">No app is available to open this link</string>
+
+    <!-- Biometrics -->
+    <string name="biometric_private_title">Private mode</string>
+    <string name="biometric_private_subtitle">Authenticate to open the private session</string>
+    <string name="biometric_cancel">Cancel</string>
+    <string name="biometric_unavailable">Set up a fingerprint, face or screen lock to use private mode</string>
+
+    <!-- Baphomet Shield -->
+    <string name="shield_on">Baphomet Shield activated</string>
+    <string name="shield_off">Baphomet Shield deactivated</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_search">Search</string>
+    <string name="settings_search_engine">Default search engine</string>
+    <string name="settings_adblock">Block ads and trackers</string>
+    <string name="settings_adblock_hint">Prevents loading of advertising and tracking scripts</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_privacy">Privacy and security</string>
+    <string name="settings_https_only">HTTPS only</string>
+    <string name="settings_https_only_hint">Automatically upgrade connections to HTTPS.</string>
+    <string name="settings_clear_on_exit">Clear history on exit</string>
+    <string name="settings_clear_history_now">Clear history now</string>
+    <string name="settings_clear_history_confirm">Are you sure you want to clear all history? This action cannot be undone.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_tagline">Private. No tracking. No analytics.</string>
+    <string name="settings_version">Version</string>
+
+    <!-- Find in page -->
+    <string name="find_in_page_hint">Text to search</string>
+
+    <string name="action_clear">Clear</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="quicklink_edit">Edit shortcut</string>
+    <string name="media_channel_name">Media playback</string>
+    <string name="media_notification_title">Baphomet Navigatio</string>
+    <string name="media_notification_text">Playing in background</string>
+    <string name="media_notification_stop">Stop</string>
+</resources>
