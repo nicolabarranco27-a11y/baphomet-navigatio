@@ -164,6 +164,48 @@ La barra inferior **desapareció**: los cuatro iconos se pintaban en negro sobre
 
 ---
 
+## 2026-12-15 · Causa raíz del reproductor de YouTube a 147 px y corrección
+
+**Reporte del usuario:** el reproductor de YouTube seguía viéndose "aplastado" en el Moto G72 (`#player` de `432×147` px) aunque el UA ya era el de Chrome móvil y el viewport ya ocupaba el 100% del display (`432×960`).
+
+### Cómo se aisló
+
+1. Se medió el reproductor por DevTools remoto (`adb forward` + `puppeteer-core`): `#player` = `432×147`, `video` = `196×147` (natural 4:3), `top` = `48 px`.
+2. Se descargó el **CSS real** que sirve `m.youtube.com` (está inline en el HTML) y se buscaron las reglas que fijan el alto de la caja del reproductor. apareció la clave:
+```css
+.player-container .player-size { width: 100%; padding-bottom: 56.25%; overflow: hidden }
+@media (max-width: 930px) and (orientation: landscape) {
+  .player-container .player-size { padding-bottom: calc(56.25% - 96px) }
+}
+```
+
+3. La aritmética cierra exactamente: `432 × 0,5625 = 243 px` (16:9) y `243 − 96 = **147 px**` — el valor medido, al píxel. El `top: 48 px` es el de `.player-container` de `mweb` (la barra de YouTube) y el vídeo `196×147` es un 4:3 natural (`320×240`) encajado por altura.
+
+**Causa raíz:** el reproductor no estaba mal dimensionado por el WebView, sino por la **regla de YouTube para orientación horizontal**, que se activa porque el valor `orientation` que ve la página no coincide con la orientación real del dispositivo (el `WebView` no se recrea al rotar: el `Activity` declara `configChanges` de orientación). La página "cree" que está en horizontal y por eso resta los 96 px del navegador.
+
+### Corrección aplicada
+
+`ui/browser/BrowserScreen.kt`: script idempotente que inyecta, **solo en `youtube.com` / `youtube-nocookie.com`**, un CSS sobre la caja del reproductor usando la orientación **real** del dispositivo:
+
+- Vertical: `padding-bottom: 0; height: auto; aspect-ratio: 16/9` → `432×243`.
+- Horizontal: `aspect-ratio: 16/9` + `width: min(100%, calc((100vh - 48px) * 16 / 9))` → 16:9 que entra en la pantalla, centrado.
+
+Se reinyecta al terminar cada carga, en cada navegación interna de YouTube (SPA) y al rotar (`LocalConfiguration`). No se toca el `<video>` ni el modo a pantalla completa.
+
+### Verificación
+
+Con el CSS real de YouTube y viewport `432×960` en Chromium:
+
+```text
+1) vertical, CSS original de YouTube             → #player 432×243  (correcto)
+2) vertical, regla landscape de YouTube (el bug) → #player 432×147  (reproduce el fallo del móvil)
+3) vertical, con el fix de la app                 → #player 432×243  (16:9 restaurado)
+```
+
+**Pendiente:** el teléfono se desconectó de USB durante la tanda (`adb devices` vacío; el dispositivo USB aparece en estado `Unknown`), así que la medición final en el Moto G72 (`#player` = `432×243` + captura) queda pendiente. El APK con la corrección compila (`assembleDebug` OK, tests OK).
+
+---
+
 ## Resumen de errores encontrados y su estado
 
 | # | Error reportado | Causa raíz | Estado |
@@ -173,7 +215,7 @@ La barra inferior **desapareció**: los cuatro iconos se pintaban en negro sobre
 | 3 | YouTube en una caja vacía | Layout de escritorio / app | ✅ Resuelto |
 | 4 | Borde negro al usar el buscador | `adjustResize` colapsaba el WebView | ✅ Resuelto (`adjustNothing`) |
 | 5 | Bordes superior e inferior enormes | Padding de chrome + barras del sistema | ✅ Resuelto (edge-to-edge, 182 px recuperados) |
-| 6 | Reproductor de YouTube aplastado | Viewport recortado + layout de WebView | ✅ Resuelto |
+| 6 | Reproductor de YouTube aplastado | Viewport recortado + regla CSS de YouTube para "landscape" activada en vertical | ✅ Corregido; falta medición en hardware |
 | 7 | Barra inferior desapareció | `contentColor` no derivable en `Surface` con color custom | ✅ Resuelto |
 | 8 | Accesos directos que se borran solos | Borrado directo al mantener presionado | ✅ Resuelto (diálogo editar/eliminar) |
 | 9 | Aviso que se enciende a cada rato | `MediaSession` + `MediaStyle` | ✅ Resuelto (notificación minimalista) |

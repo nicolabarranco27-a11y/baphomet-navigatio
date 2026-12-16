@@ -37,6 +37,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.viewinterop.AndroidView
@@ -52,6 +53,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.UserAgentMetadata
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import android.app.Activity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -62,6 +66,7 @@ import com.estalingradocorp.baphomet.ui.browser.components.AddressBar
 import com.estalingradocorp.baphomet.ui.browser.components.AddressSuggestions
 import com.estalingradocorp.baphomet.ui.browser.components.BrowserBottomControls
 import com.estalingradocorp.baphomet.MediaPlaybackController
+import com.estalingradocorp.baphomet.core.net.MobileUserAgent
 import com.estalingradocorp.baphomet.core.privacy.AdBlockEngine
 import com.estalingradocorp.baphomet.core.theme.BaphometDimens
 import com.estalingradocorp.baphomet.ui.browser.components.BrowserMenu
@@ -112,6 +117,81 @@ private const val MEDIA_HOOK_JS =
         "report();" +
         "})();"
 
+/**
+ * CSS que devuelve el reproductor de YouTube (sitio móvil, `mweb`) a 16:9.
+ *
+ * YouTube dimensiona la caja del reproductor con
+ * `padding-bottom: calc(56.25% - 96px)` dentro de la media query
+ * `@media (max-width:930px) and (orientation:landscape)`, pensada para que en
+ * horizontal el vídeo entre en la altura de la pantalla. En el WebView esa
+ * media query también se cumple en vertical, así que el reproductor queda con
+ * `432 * 0,5625 - 96 = 147 px` de alto en vez de `243 px` (16:9): el vídeo se
+ * ve aplastado.
+ *
+ * Se sobrescribe el alto de la caja (`aspect-ratio:16/9`) en lugar de tocar el
+ * vídeo, para no romper el modo a pantalla completa.
+ */
+private const val YOUTUBE_PLAYER_FIX_CSS_PORTRAIT =
+    ".player-container .player-size," +
+        "ytm-watch .player-size," +
+        ".player-placeholder-wrapper .player-size{" +
+        "padding-bottom:0!important;" +
+        "height:auto!important;" +
+        "min-height:0!important;" +
+        "max-height:none!important;" +
+        "aspect-ratio:16/9!important}"
+
+/**
+ * En horizontal el reproductor se ajusta a la altura de la pantalla (menos la
+ * barra de 48 px de YouTube) manteniendo 16:9 y centrado, sin depender de las
+ * media queries de YouTube (que en el WebView pueden no reflejar la
+ * orientación real).
+ */
+private const val YOUTUBE_PLAYER_FIX_CSS_LANDSCAPE =
+    ".player-container .player-size," +
+        "ytm-watch .player-size{" +
+        "padding-bottom:0!important;" +
+        "height:auto!important;" +
+        "min-height:0!important;" +
+        "max-height:none!important;" +
+        "aspect-ratio:16/9!important;" +
+        "width:min(100%,calc((100vh - 48px) * 16 / 9))!important;" +
+        "margin-left:auto!important;" +
+        "margin-right:auto!important}"
+
+/**
+ * Script que inyecta el CSS de corrección del reproductor en las páginas de
+ * YouTube.
+ *
+ * - Solo actúa en `youtube.com` / `youtube-nocookie.com`.
+ * - La regla depende de la orientación **real** del dispositivo, no de la que
+ *   declara la página: el WebView puede anunciar "landscape" estando en
+ *   vertical (y al revés), y de eso depende el tamaño del reproductor.
+ * - Es idempotente: reutiliza la misma etiqueta `<style>` y solo reescribe su
+ *   contenido cuando cambia, de modo que se puede volver a llamar al rotar.
+ */
+private fun youtubePlayerFixJs(context: Context): String {
+    val portrait = context.resources.configuration.orientation ==
+        android.content.res.Configuration.ORIENTATION_PORTRAIT
+    val css = if (portrait) {
+        YOUTUBE_PLAYER_FIX_CSS_PORTRAIT
+    } else {
+        YOUTUBE_PLAYER_FIX_CSS_LANDSCAPE
+    }
+    return "(function(){try{" +
+        "if(!/(^|\\.)(youtube\\.com|youtube-nocookie\\.com)$/i.test(location.hostname))return;" +
+        "var css='" + css + "';" +
+        "if(!window.__baphometYtFix){window.__baphometYtFix=function(css){" +
+        "var st=document.getElementById('baphomet-yt-player-fix');" +
+        "if(!st){st=document.createElement('style');" +
+        "st.id='baphomet-yt-player-fix';" +
+        "(document.head||document.documentElement).appendChild(st);}" +
+        "if(st.textContent!==css){st.textContent=css;}" +
+        "};}" +
+        "window.__baphometYtFix(css);" +
+        "}catch(e){}})();"
+}
+
 private suspend fun removeAllWebCookies(): Boolean =
     kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
         android.webkit.CookieManager.getInstance().removeAllCookies { removed ->
@@ -124,6 +204,40 @@ private fun isExternalUrl(url: String): Boolean = Regex(
     "^(mailto|tel|sms|geo|market|intent|youtube):",
     RegexOption.IGNORE_CASE
 ).containsMatchIn(url)
+
+/**
+ * Ajusta los Client Hints para que el sitio vea a Chrome y no a
+ * "Android WebView".
+ *
+ * Por defecto el WebView se anuncia como "Android WebView" en las cabeceras
+ * `Sec-CH-UA`, y hay sitios que sirven una variante degradada por eso. Con
+ * estos metadatos se anuncia como Chrome, con la misma versión mayor que
+ * declara el User-Agent.
+ *
+ * No se tocan `model` ni `platformVersion`: el sitio solo necesita saber que
+ * el motor es Chrome.
+ */
+private fun applyChromeClientHints(settings: android.webkit.WebSettings) {
+    if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return
+    val majorVersion = MobileUserAgent.chromeMajorVersion(settings.userAgentString) ?: return
+    val webViewVersion = android.webkit.WebView.getCurrentWebViewPackage()?.versionName
+    val brands = MobileUserAgent.clientHintBrands(majorVersion, webViewVersion)
+    val metadata = UserAgentMetadata.Builder()
+        .setBrandVersionList(
+            brands.map { brand ->
+                UserAgentMetadata.BrandVersion.Builder()
+                    .setBrand(brand.brand)
+                    .setMajorVersion(brand.majorVersion)
+                    .setFullVersion(brand.fullVersion)
+                    .build()
+            }
+        )
+        .setFullVersion(MobileUserAgent.clientHintFullVersion(majorVersion, webViewVersion))
+        .setMobile(true)
+        .setPlatform("Android")
+        .build()
+    WebSettingsCompat.setUserAgentMetadata(settings, metadata)
+}
 
 private fun openExternalUrl(context: android.content.Context, url: String) {
     try {
@@ -190,6 +304,8 @@ fun BrowserScreen(
                 // User-Agent de Chrome móvil real: evita que los sitios (YouTube)
                 // sirvan su layout de escritorio o de WebView.
                 settings.userAgentString = buildMobileUserAgent(context)
+                // Client Hints: anunciar Chrome y no "Android WebView".
+                applyChromeClientHints(settings)
                 // Configuración equivalente a Chrome para Android (docs oficiales):
                 // - useWideViewPort: honra el viewport meta (width=device-width)
                 // - loadWithOverviewMode: ajuste inicial al ancho
@@ -262,6 +378,9 @@ fun BrowserScreen(
                         url?.let { state.addHistory(tab.title, it, tab.isPrivate) }
                         tab.updateNavState(view)
                         view?.evaluateJavascript(MEDIA_HOOK_JS, null)
+                        // Reproductor de YouTube a 16:9 (el WebView se hace pasar
+                        // por horizontal y YouTube encoge el vídeo a 147 px).
+                        view?.evaluateJavascript(youtubePlayerFixJs(context), null)
                     }
 
                     override fun doUpdateVisitedHistory(
@@ -280,6 +399,9 @@ fun BrowserScreen(
                         tab.title = view?.title.orEmpty()
                         tab.updateNavState(view)
                         view?.evaluateJavascript(MEDIA_HOOK_JS, null)
+                        // YouTube navega como SPA: el reproductor puede recrearse
+                        // en cada ruta, así que se reinyecta la corrección.
+                        view?.evaluateJavascript(youtubePlayerFixJs(context), null)
                     }
 
                     override fun onRenderProcessGone(
@@ -409,6 +531,8 @@ fun BrowserScreen(
                         val bridge = ObservableWebView(context).apply {
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
+                            // Client Hints: anunciar Chrome y no "Android WebView".
+                            applyChromeClientHints(settings)
                             android.webkit.CookieManager.getInstance()
                                 .setAcceptThirdPartyCookies(this, !tab.isPrivate)
                         }
@@ -564,6 +688,15 @@ fun BrowserScreen(
             } else if (target.isNotBlank() && webView.url != target) {
                 webView.loadUrl(target)
             }
+        }
+    }
+
+    // Al rotar cambia la regla de YouTube que manda (16:9 en vertical, alto de
+    // pantalla en horizontal): se reinyecta la corrección del reproductor.
+    val configuration = LocalConfiguration.current
+    LaunchedEffect(configuration.orientation, tab.id, tab.rendererVersion) {
+        if (!tab.isHome) {
+            webView.evaluateJavascript(youtubePlayerFixJs(context), null)
         }
     }
 

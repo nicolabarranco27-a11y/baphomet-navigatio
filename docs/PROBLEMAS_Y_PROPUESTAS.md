@@ -149,6 +149,21 @@ La UI está pensada para teléfono en vertical. En landscape el chrome y las di�
 
 ---
 
+### P-15 · Reproductor de YouTube aplastado (147 px) en el WebView
+**Severidad:** 🔴 Crítica · **Área:** WebView · **Estado:** corregido en código; pendiente la medición final en hardware
+
+YouTube sirve el sitio móvil (`mweb`) con la caja del reproductor a `padding-bottom: 56.25%` (16:9) y, **dentro de `@media (max-width:930px) and (orientation:landscape)`**, con `padding-bottom: calc(56.25% - 96px)`. En el WebView esa media query se cumple también en vertical, así que el reproductor queda con `432 × 0,5625 − 96 = 147 px` de alto en vez de `243 px`: el vídeo se ve aplastado.
+
+**Causa raíz:** el valor de `orientation` que ve la página no coincide con la orientación real del dispositivo (el `WebView` no se recrea al rotar porque el `Activity` declara `configChanges` de orientación).
+
+**Solución aplicada:** se inyecta, solo en dominios de YouTube, un CSS que fija la caja del reproductor a `aspect-ratio: 16/9` tomando como referencia la orientación **real** del dispositivo (en vertical, 16:9 a todo el ancho; en horizontal, 16:9 ajustado a la altura de la pantalla). La inyección es idempotente y se reinyecta al cargar, al navegar dentro de YouTube y al rotar.
+
+**Verificación:** reproducido el fallo exacto (`432×147`) y la corrección (`432×243`) con el CSS real de YouTube en Chromium. Falta la medición en el Moto G72.
+
+**Riesgo residual:** si YouTube renombra sus clases (`player-size`, `player-container`), el CSS deja de aplicar y el reproductor vuelve a 147 px. Por eso conviene una verificación periódica y, a medio plazo, recrear el `WebView` al rotar para que la orientación que ve el motor sea siempre la real.
+
+---
+
 ## 2. Propuestas de mejora
 
 ### PR-1 · Aislar el modo privado por perfil

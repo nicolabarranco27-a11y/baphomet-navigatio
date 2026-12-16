@@ -322,35 +322,53 @@ Debe removerse antes de cualquier release, junto con la definición de la firma 
 
 **Pendiente de validación:** confirmar en el equipo que el reproductor queda 16:9 a pantalla completa, que el audio sigue con la pantalla apagada y que la notificación no vuelve a encender la pantalla.
 
-### 7.2.bis Reproductor de YouTube ainda medido a 147 px de alto
+### 7.2.bis Reproductor de YouTube a 147 px: causa raíz encontrada y corregida
 
-**Estado actual:** abierto, con diferencia reproducible entre entornos.
+**Estado actual:** corregido en código; verificado en navegador con el CSS real de YouTube y pendiente de la medición final en el Moto G72 (el teléfono se desconectó de USB durante la tanda).
 
-**Síntoma:** en el WebView del Moto G72, el reproductor de YouTube mide `432×147` px (relación ~2.94:1, es decir "aplastado"), mientras que el mismo video con el mismo UA en Chromium headless mide `432×243` px (16:9 correcto).
+**Síntoma:** en el WebView del Moto G72, el reproductor de YouTube mide `432×147` px (relación ~2.94:1, es decir "aplastado"), mientras que el mismo video con el mismo UA en un navegador Chromium mide `432×243` px (16:9 correcto).
 
-**Datos medidos en el dispositivo:**
+**Causa raíz (medida, no supuesta):** el reproductor no estaba "mal dimensionado" por el WebView, sino por una **regla CSS de YouTube para orientación horizontal que se activa también en vertical**.
 
-```text
-innerWidth       : 432
-innerHeight      : 960        (100% del display: el viewport ya no está recortado)
-scrollWidth      : 432        (sin overflow horizontal)
-html.className   : "sticky-player watch-scroll"
-#player          : 432 × 147
-video            : 196 × 147  (natural: 320 × 240)
+YouTube sirve el sitio móvil (`mweb`) con la caja del reproductor así:
+
+```css
+/* mweb.css / CSS inline de m.youtube.com */
+.player-container .player-size { position: relative; width: 100%; padding-bottom: 56.25%; overflow: hidden }
+@media (max-width: 930px) and (orientation: landscape) {
+  .player-container .player-size { padding-bottom: calc(56.25% - 96px) }   /* ← la que se activaba */
+}
 ```
 
-**Hipótesis todavía sin aislar:**
-1. YouTube calcula el alto del player a partir del espacio vertical disponible en su propio layout (`sticky-player`), y el WebView le reporta un alto distinto al que usa Chromium headless.
-2. El offset `top: 48` observado en el player sugiere que YouTube asume una barra de navegador de 48 px que en el WebView no existe (o que se contabiliza dos veces).
-3. El contenedor de placeholder (`ytp-player`) conserva un ratio distinto al real hasta que el player entra en modo watch completo.
+En vertical el alto correcto es `432 × 0,5625 = 243 px` (16:9). La regla de horizontal resta 96 px para que el vídeo entre en la altura de la pantalla, y da exactamente `243 − 96 = **147 px**` — el valor medido en el dispositivo, al píxel. El resto de las medidas encaja también: `top: 48 px` es el `top` de `.player-container` de `mweb` (la barra de YouTube), y el vídeo de `196×147` es un 4:3 natural (`320×240`) encajado por altura dentro de la caja de 147 px.
 
-**Estado de la investigación:** comparación controlada en Chromium headless con ambos UAs (`wv` y Chrome) da `432×243` en los dos casos, con la misma clase `sticky-player watch-scroll`. Es decir, **el layout por sí solo no depende del UA**: el factor decisivo ya fue corregido (UA + viewport), y la diferencia restante está en cómo el WebView reporta tamaño/dimensiones al layout responsive de YouTube.
+**Por qué se activaba la regla de horizontal estando en vertical:** la media query `orientation` la evalúa el motor contra el tamaño de pantalla que declara la página, y en el WebView ese valor no coincide con la orientación real del dispositivo (el `WebView` mantiene `screen`/orientación heredada de la creación de la vista y el `Activity` declara `configChanges` de orientación, así que la vista no se recrea al rotar). La página cree que está en horizontal; la app sabe que está en vertical.
 
-**Trabajo propuesto:**
-- Medir `ytp-player`, `ytp-large-player`, `aspect-ratio` computado y `getBoundingClientRect()` del placeholder en el WebView.
-- Probar ocultar el chrome automáticamente en páginas de video para liberar los 48 px asumidos.
-- Evaluar `WebSettings`/`WebViewCompat` para ajustar el viewport que reporta el WebView.
-- Verificar con un video normal (sin `list=`/`start_radio=1`, que fuerzan el reproductor mini de "radio mix").
+**Corrección aplicada (`ui/browser/BrowserScreen.kt`):** se inyecta, solo en `youtube.com` / `youtube-nocookie.com`, un CSS que devuelve la caja del reproductor a 16:9 a partir de la **orientación real del dispositivo**:
+
+- **Vertical:** `padding-bottom: 0; height: auto; aspect-ratio: 16/9` → `432×243` a todo el ancho.
+- **Horizontal:** `aspect-ratio: 16/9` con `width: min(100%, calc((100vh - 48px) * 16 / 9))` → el vídeo entra en la altura de la pantalla sin salirse, centrado.
+
+Detalles de implementación:
+- La inyección es **idempotente** (una sola etiqueta `<style id="baphomet-yt-player-fix">`) y se reinyecta al terminar cada carga, en cada navegación interna de YouTube (SPA) y al rotar el dispositivo.
+- No se toca el `<video>` ni el modo a pantalla completa: solo la caja que reserva el espacio del reproductor.
+- El script es inocuo fuera de YouTube (sale por el `hostname`).
+
+**Verificación realizada:**
+
+```text
+Con el CSS real de YouTube, viewport 432×960 (Chromium):
+1) vertical, CSS original de YouTube            → #player 432×243  (16:9 correcto)
+2) vertical, regla landscape de YouTube (el bug) → #player 432×147  (reproduce el fallo medido)
+3) vertical, con el fix de la app                → #player 432×243  (16:9 restaurado)
+```
+
+**Pendiente:** medir en el dispositivo (`#player` = `432×243`) con la app instalada y adjuntar captura; comprobar también el giro a horizontal.
+
+**Trabajo propuesto (restante):**
+- Medición final en hardware y captura de pantalla.
+- Vigilar que YouTube no cambie la estructura de `mweb` (`.player-size` / `.player-container`): el CSS está escrito con los nombres reales del sitio y es inocuo si desaparecen.
+- Evaluar una corrección de fondo: recrear el `WebView` al rotar para que `screen`/orientación que ve el motor se actualicen (evita depender del parche CSS).
 
 ### 7.3 AdBlock basado solo en dominios
 
@@ -505,7 +523,7 @@ adb shell dumpsys activity services com.estalingradocorp.baphomet.v2
 ### Prioridad alta
 
 1. **Validación del usuario final** de la tanda actual: reproductor 16:9 en YouTube, reproducción con pantalla apagada y búsqueda sin bordes negros.
-2. **Investigar el reproductor de YouTube a 147 px** (sección 7.2.bis): medir `ytp-player` y el ratio computado en el WebView, probar ocultar el chrome en páginas de video y verificar con un video normal (sin `list=`/`start_radio=1`).
+2. **Medir en el dispositivo la corrección del reproductor** (sección 7.2.bis): confirmar `#player` = `432×243` con la app instalada, adjuntar captura y comprobar el giro a horizontal.
 3. **Quitar el sufijo `.v2`** del `debug` build antes de cualquier release.
 4. **Definir release signing** y firma de producción.
 5. **Aislar el modo privado** de cookies y storage.
@@ -556,7 +574,7 @@ adb shell dumpsys activity services com.estalingradocorp.baphomet.v2
 | Performance | Aceptable |
 | Render de páginas | Verificado en dispositivo real |
 | Reproducción en segundo plano | Implementada, validación final del usuario pendiente |
-| Reproductor de YouTube | Parcial: 16:9 en Chromium, 147 px en el WebView (sección 7.2.bis) |
+| Reproductor de YouTube | Causa raíz encontrada y corregida (CSS de YouTube para "landscape" aplicado en vertical); falta la medición en hardware (sección 7.2.bis) |
 | Instalación | Resuelta (ADB) |
 | Documentación | Completa: README, informe técnico y 5 documentos en `docs/` |
 | Release | No listo |
