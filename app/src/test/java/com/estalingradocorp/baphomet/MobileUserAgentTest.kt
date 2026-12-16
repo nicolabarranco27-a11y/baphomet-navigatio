@@ -3,6 +3,7 @@ package com.estalingradocorp.baphomet
 import com.estalingradocorp.baphomet.core.net.MobileUserAgent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +55,40 @@ class MobileUserAgentTest {
         val ua = MobileUserAgent.build("")
         assertEquals(MobileUserAgent.FALLBACK, ua)
         assertFalse(ua.contains("wv"))
+    }
+
+    @Test
+    fun `extracts chrome major version from ua`() {
+        assertEquals(158, MobileUserAgent.chromeMajorVersion(MobileUserAgent.build(webViewUa)))
+        assertEquals(126, MobileUserAgent.chromeMajorVersion(MobileUserAgent.FALLBACK))
+        assertNull(MobileUserAgent.chromeMajorVersion("Mozilla/5.0 (Linux; Android 13)"))
+    }
+
+    @Test
+    fun `client hints announce chrome instead of android webview`() {
+        val brands = MobileUserAgent.clientHintBrands(158, "158.0.5792.136")
+        assertEquals(3, brands.size)
+
+        val chromium = brands.first { it.brand == "Chromium" }
+        val chrome = brands.first { it.brand == "Google Chrome" }
+        assertEquals("158", chromium.majorVersion)
+        assertEquals("158", chrome.majorVersion)
+        assertEquals("158.0.5792.136", chromium.fullVersion)
+        assertEquals("158.0.5792.136", chrome.fullVersion)
+
+        val grease = brands.first { it.brand == MobileUserAgent.GREASE_BRAND }
+        assertEquals("24", grease.majorVersion)
+        assertEquals("24.0.0.0", grease.fullVersion)
+
+        assertFalse(brands.any { it.brand.contains("WebView", ignoreCase = true) })
+    }
+
+    @Test
+    fun `client hints full version falls back to major when webview version is unknown`() {
+        val brands = MobileUserAgent.clientHintBrands(158, null)
+        assertEquals("158.0.0.0", MobileUserAgent.clientHintFullVersion(158, null))
+        assertEquals("158.0.0.0", MobileUserAgent.clientHintFullVersion(158, "  "))
+        assertTrue(brands.filter { it.brand != MobileUserAgent.GREASE_BRAND }
+            .all { it.fullVersion == "158.0.0.0" })
     }
 }
